@@ -45,7 +45,7 @@ export default function AuthPage() {
         const res = await loginUser({ email, password });
         saveAuth(res.token, res.user);
       } else {
-        const res = await signupUser({ fullName, email, password, role, bio });
+        const res = await signupUser({ fullName, email, password, role });
         saveAuth(res.token, res.user);
       }
       router.push("/dashboard");
