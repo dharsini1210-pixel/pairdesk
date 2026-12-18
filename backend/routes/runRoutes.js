@@ -4,7 +4,7 @@ const router = express.Router();
 const WANDBOX_COMPILER_MAP = {
   javascript: "nodejs-20.17.0",
   typescript: "typescript-5.6.2",
-  python: "cpython-3.12.7",
+  python: "cpython-head",
   java: "openjdk-jdk-21.0.3+9",
   cpp: "gcc-13.2.0",
 };
