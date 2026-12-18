@@ -1,20 +1,46 @@
 const express = require("express");
 const router = express.Router();
 
-const PISTON_LANG_MAP = {
-  javascript: { language: "javascript", version: "18.15.0" },
-  typescript: { language: "typescript", version: "5.0.3" },
-  python: { language: "python", version: "3.10.0" },
-  java: { language: "java", version: "15.0.2" },
-  cpp: { language: "c++", version: "10.2.0" },
+const PISTON_BASE =
+  process.env.PISTON_API_URL || "https://emkc.org/api/v2/piston";
+
+const LANG_ALIASES = {
+  javascript: "javascript",
+  typescript: "typescript",
+  python: "python",
+  java: "java",
+  cpp: "c++",
+  "c++": "c++",
 };
+
+let cachedRuntimes = null;
+let cacheExpiry = 0;
+
+async function getPistonVersion(langName) {
+  const now = Date.now();
+  if (!cachedRuntimes || now > cacheExpiry) {
+    const res = await fetch(`${PISTON_BASE}/runtimes`, {
+      headers: { "User-Agent": "PairDesk/1.0" },
+    });
+    if (res.ok) {
+      cachedRuntimes = await res.json();
+      cacheExpiry = now + 10 * 60 * 1000;
+    }
+  }
+  const match = Array.isArray(cachedRuntimes)
+    ? cachedRuntimes.find(
+        (r) => r.language === langName || (r.aliases && r.aliases.includes(langName))
+      )
+    : null;
+  return match?.version || "*";
+}
 
 router.post("/", async (req, res) => {
   try {
     const { language, code, stdin = "" } = req.body || {};
-    const spec = PISTON_LANG_MAP[String(language || "").toLowerCase()];
+    const langName = LANG_ALIASES[String(language || "").toLowerCase()];
 
-    if (!spec) {
+    if (!langName) {
       return res.status(400).json({
         message: `Execution not supported for "${language}". Supported: JS, TS, Python, Java, C++.`,
       });
@@ -24,22 +50,39 @@ router.post("/", async (req, res) => {
       return res.status(400).json({ message: "Code is empty." });
     }
 
-    const response = await fetch("https://emkc.org/api/v2/piston/execute", {
+    const version = await getPistonVersion(langName);
+
+    const response = await fetch(`${PISTON_BASE}/execute`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "User-Agent": "PairDesk/1.0",
+      },
       body: JSON.stringify({
-        language: spec.language,
-        version: spec.version,
+        language: langName,
+        version,
         files: [{ content: code }],
         stdin: String(stdin || ""),
       }),
     });
 
-    if (!response.ok) {
-      return res.status(502).json({ message: "Code runner service unavailable." });
+    const rawText = await response.text();
+    let data = null;
+    try {
+      data = JSON.parse(rawText);
+    } catch {
+      data = null;
     }
 
-    const data = await response.json();
+    if (!response.ok) {
+      console.error("Piston execute failed:", response.status, rawText);
+      return res.status(502).json({
+        message:
+          data?.message ||
+          `Code runner service unavailable (status ${response.status}).`,
+      });
+    }
+
     const run = data?.run || {};
 
     return res.json({
