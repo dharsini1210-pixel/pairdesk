@@ -7,6 +7,7 @@ const { Server } = require("socket.io");
 
 const authRoutes = require("./routes/authRoutes");
 const sessionRoutes = require("./routes/sessionRoutes");
+const runRoutes = require("./routes/runRoutes");
 const Session = require("./models/Session");
 
 const app = express();
@@ -18,7 +19,6 @@ const ALLOWED_ORIGINS = [
   process.env.FRONTEND_URL,
 ].filter(Boolean);
 
-// CORS middleware (must be before routes)
 app.use(
   cors({
     origin: ALLOWED_ORIGINS,
@@ -28,11 +28,9 @@ app.use(
   })
 );
 
-// Body parsers
 app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: true }));
 
-// Health check route
 app.get("/", (req, res) => {
   res.json({ status: "ok", message: "PairDesk backend is running" });
 });
@@ -41,11 +39,10 @@ app.get("/api/health", (req, res) => {
   res.json({ status: "ok", timestamp: new Date().toISOString() });
 });
 
-// API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/sessions", sessionRoutes);
+app.use("/api/run", runRoutes);
 
-// Socket.IO setup with CORS
 const io = new Server(server, {
   cors: {
     origin: ALLOWED_ORIGINS,
@@ -154,7 +151,6 @@ io.on("connection", (socket) => {
     }
   });
 
-  // WebRTC signaling
   socket.on("webrtc-offer", ({ roomCode, offer, toSocketId }) => {
     const payload = { offer, fromSocketId: socket.id };
     if (toSocketId) {

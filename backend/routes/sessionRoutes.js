@@ -1,18 +1,16 @@
 const express = require("express");
 const router = express.Router();
-const {
-  createSession,
-  joinSession,
-  getSessionByRoomCode,
-  listMySessions,
-  endSession,
-} = require("../controllers/sessionController");
-const { protect, requireRole } = require("../middleware/auth");
+const auth = require("../middleware/auth");
+const sessionController = require("../controllers/sessionController");
 
-router.post("/", protect, requireRole("mentor"), createSession);
-router.post("/join", protect, joinSession);
-router.get("/my", protect, listMySessions);
-router.get("/:roomCode", protect, getSessionByRoomCode);
-router.post("/:roomCode/end", protect, requireRole("mentor"), endSession);
+const protect = typeof auth === "function" ? auth : auth.protect || auth.auth || auth.verifyToken;
+
+router.use(protect);
+
+router.post("/", sessionController.createSession);
+router.post("/join", sessionController.joinSession);
+router.get("/my", sessionController.getMySessions);
+router.get("/:roomCode", sessionController.getSessionByCode);
+router.patch("/:roomCode/end", sessionController.endSession);
 
 module.exports = router;
