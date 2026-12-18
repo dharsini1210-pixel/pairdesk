@@ -17,6 +17,32 @@ PairDesk is a full-stack, real-time mentorship and collaborative coding platform
 - **Session Management:** Room code sharing, copyable invite links, live call timer, session duration tracking, and session snapshots.
 - **Secure Authentication:** JWT-based user authentication with hashed passwords (`bcryptjs`).
 
+## Screenshots
+
+### 1. Create Account Page
+![Create Account Page](screenshots/1.%20Create%20Account%20Page.png)
+
+### 2. Sign In Page
+![Sign In Page](screenshots/2.%20Sign%20In%20Page.png)
+
+### 3. Mentor Dashboard
+![Mentor Dashboard](screenshots/3.%20Mentor%20Dashboard.png)
+
+### 4. Live Coding Room
+![Live Coding Room](screenshots/4.%20Live%20Coding%20Room.png)
+
+### 5. Active Video Call & Session Chat
+![Active Video Call & Session Chat](screenshots/5.%20Active%20Video%20Call%20%26%20Session%20Chat.png)
+
+### 6. Code Execution & Output
+![Code Execution & Output](screenshots/6.%20Code%20Execution%20%26%20Output.png)
+
+### 7. Student Dashboard
+![Student Dashboard](screenshots/7.%20Student%20Dashboard.png)
+
+### 8. Saved Session Snapshot (Read-Only)
+![Saved Session Snapshot (Read-Only)](screenshots/8.%20Saved%20Session%20Snapshot%20%28Read-Only%29.png)
+
 ## Tech Stack
 
 - **Frontend:** Next.js (App Router, TypeScript), React, Tailwind CSS, Socket.io Client
